@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة سين جيم - النسخة الاحترافية الكاملة</title>
+    <style>
+        /* التصميم العام المستوحى من التطبيق - خلفية رمادية فاتحة متناسقة */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5; 
+            color: #333333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .screen {
+            width: 100%;
+            max-width: 1200px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        /* شريط العنوان العلوي باللون البرتقالي/الأحمر المميز */
+        .header-bar {
+            background: linear-gradient(90deg, #ff6b35, #ff4f00);
+            width: 100%;
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .turn-badge {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* حاويات تصنيفات الأقسام */
+        .category-group {
+            background-color: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            padding: 30px 25px 25px 25px;
+            margin-bottom: 30px;
+            box-sizing: border-box;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .group-title {
+            background-color: #ff7e40;
+            color: white;
+            padding: 6px 45px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 20px;
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 8px rgba(255, 126, 64, 0.3);
+        }
+
+        /* شبكة عرض الأيقونات والبطاقات */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        /* تصميم كروت الأقسام */
+        .item-card {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 18px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: #2196f3;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .item-icon-img {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 55px;
+            width: 100%;
+            background-color: #f8f9fa;
+        }
+
+        .item-name {
+            background-color: #ff7e40;
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 10px 0;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* واجهة اختيار النقاط */
+        .game-match-container {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            margin: 40px 0;
+        }
+
+        .points-col {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .point-btn {
+            background-color: #ffffff;
+            border: 2px solid #e0e0e0;
+            color: #ff521c;
+            font-size: 22px;
+            font-weight: bold;
+            width: 100px;
+            height: 60px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .point-btn:hover:not(:disabled) {
+            background-color: #ff521c;
+            color: white;
+            border-color: #ff521c;
+        }
+
+        .point-btn:disabled {
+            background-color: #e0e0e0;
+            color: #999999;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        .focus-card {
+            background-color: #ffffff;
+            border: 3px solid #ff7e40;
+            border-radius: 20px;
+            width: 220px;
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        /* أزرار الإدخال والتحكم */
+        .btn-orange {
+            background: linear-gradient(135deg, #ff7e40, #ff521c);
+            color: white;
+            border: none;
+            padding: 15px 60px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 35px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 82, 28, 0.3);
+            margin-top: 25px;
+        }
+
+        /* وسائل المساعدة */
+        .helpers-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .helper-btn {
+            background-color: #ffffff;
+            border: 2px solid #2196f3;
+            color: #2196f3;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .helper-btn:disabled {
+            background-color: #e0e0e0;
+            border-color: #999999;
+            color: #999999;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .helper-btn.active-use {
+            background-color: #e65100;
+            border-color: #e65100;
+            color: white;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        /* شاشة السؤال */
+        .timer-badge {
+            font-size: 65px;
+            color: #ff521c;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background-color: #ffffff;
+            padding: 10px 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .question-box {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin: 30px 20px;
+            max-width: 800px;
+            color: #111111;
+        }
+
+        .answer-box {
+            font-size: 24px;
+            color: #ffffff;
+            background-color: #2196f3;
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin-bottom: 35px;
+            display: none;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn-ctrl {
+            padding: 15px 45px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .success { background-color: #2e7d32; }
+        .fail { background-color: #c62828; }
+        .show-ans { background-color: #1565c0; }
+
+        .footer-scorebar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            margin-top: 40px;
+            font-size: 24px;
+        }
+        .score-val { color: #ff521c; font-weight: bold; font-size: 34px; margin: 0 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="screen-welcome" class="screen active" style="justify-content: center; min-height: 80vh; text-align: center;">
+        <h1 style="font-size: 65px; color: #ff7e40; margin-bottom: 10px;">لعبة سين جيم</h1>
+        <p style="color: #666666; font-size: 22px; margin-bottom: 40px;">النسخة الكاملة المطابقة للتطبيق الأصلي</p>
+        <button class="btn-orange" onclick="goToScreen('screen-teams')">ابدأ اللعب</button>
+    </div>
+
+    <div id="screen-teams" class="screen" style="justify-content: center; min-height: 80vh; text-align: center;">
+        <h2 style="margin-bottom: 30px; font-size: 28px;">إعداد وتسمية الفرق</h2>
+        
+        <div style="display: flex; gap: 50px; margin-bottom: 30px; justify-content: center; flex-wrap: wrap;">
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <h3 style="color: #ff6b35;">الفريق الأول</h3>
+                <input type="text" id="teamA-input" style="width: 250px; padding: 12px; border-radius: 20px; border: 1px solid #ccc; text-align: center; font-size: 16px; font-weight: bold;" value="الفريق الأول">
+            </div>
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <h3 style="color: #ff6b35;">الفريق الثاني</h3>
+                <input type="text" id="teamB-input" style="width: 250px; padding: 12px; border-radius: 20px; border: 1px solid #ccc; text-align: center; font-size: 16px; font-weight: bold;" value="الفريق الثاني">
+            </div>
+        </div>
+
+        <button class="btn-orange" onclick="initGame()">موافق وبدء التحدي</button>
+    </div>
+
+    <div id="screen-main" class="screen">
+        <div class="header-bar">
+            <div class="header-title">لوحة المسابقة الرئيسية</div>
+            <div class="turn-badge" id="current-selector-text">دور بالاختيار: الفريق الأول</div>
+            <div style="cursor: pointer; font-weight: bold;" onclick="location.reload()">الخروج 🚪</div>
+        </div>
+
+        <div class="category-group">
+            <div class="group-title">الأردن</div>
+            <div class="items-grid">
+                <div class="item-card" id="card-كرة قدم أردنية" onclick="openCategory('كرة قدم أردنية', '🏃‍♂️')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🏃‍♂️</div>
+                    <div class="item-name">كرة قدم أردنية</div>
+                </div>
+                <div class="item-card" id="card-شارع الجوعانين" onclick="openCategory('شارع الجوعانين', '🍔')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🍔</div>
+                    <div class="item-name">شارع الجوعانين</div>
+                </div>
+                <div class="item-card" id="card-شعارات أردنية" onclick="openCategory('شعارات أردنية', '🏅')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🏅</div>
+                    <div class="item-name">شعارات أردنية</div>
+                </div>
+                <div class="item-card" id="card-الأردن" onclick="openCategory('الأردن', '🏛️')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🏛️</div>
+                    <div class="item-name">الأردن</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-group">
+            <div class="group-title">عام</div>
+            <div class="items-grid">
+                <div class="item-card" id="card-عالم الحيوان" onclick="openCategory('عالم الحيوان', '🦁')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🦁</div>
+                    <div class="item-name">عالم الحيوان</div>
+                </div>
+                <div class="item-card" id="card-تكنولوجيا" onclick="openCategory('تكنولوجيا', '💻')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">💻</div>
+                    <div class="item-name">تكنولوجيا</div>
+                </div>
+                <div class="item-card" id="card-معلومات عامة" onclick="openCategory('معلومات عامة', '❓')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">❓</div>
+                    <div class="item-name">معلومات عامة</div>
+                </div>
+                <div class="item-card" id="card-تاريخ" onclick="openCategory('تاريخ', '📜')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">📜</div>
+                    <div class="item-name">تاريخ</div>
+                </div>
+                <div class="item-card" id="card-عالم الشعر" onclick="openCategory('عالم الشعر', '✒️')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">✒️</div>
+                    <div class="item-name">عالم الشعر</div>
+                </div>
+                <div class="item-card" id="card-لغة وأدب" onclick="openCategory('لغة وأدب', '📖')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">📖</div>
+                    <div class="item-name">لغة وأدب</div>
+                </div>
+                <div class="item-card" id="card-عطور عربية" onclick="openCategory('عطور عربية', '🪵')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🪵</div>
+                    <div class="item-name">عطور عربية</div>
+                </div>
+                <div class="item-card" id="card-برادات" onclick="openCategory('برادات', '🛒')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🛒</div>
+                    <div class="item-name">برادات</div>
+                </div>
+                <div class="item-card" id="card-منتجات" onclick="openCategory('منتجات', '🍦')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🍦</div>
+                    <div class="item-name">منتجات</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-group">
+            <div class="group-title">إسلامي</div>
+            <div class="items-grid">
+                <div class="item-card" id="card-معاني القرآن" onclick="openCategory('معاني القرآن', '🕌')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🕌</div>
+                    <div class="item-name">معاني القرآن</div>
+                </div>
+                <div class="item-card" id="card-الصحابة" onclick="openCategory('الصحابة', '👥')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">👥</div>
+                    <div class="item-name">الصحابة</div>
+                </div>
+                <div class="item-card" id="card-قصص الأنبياء" onclick="openCategory('قصص الأنبياء', '🌙')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🌙</div>
+                    <div class="item-name">قصص الأنبياء</div>
+                </div>
+                <div class="item-card" id="card-السيرة النبوية" onclick="openCategory('السيرة النبوية', '🕋')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🕋</div>
+                    <div class="item-name">السيرة النبوية</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-group">
+            <div class="group-title">دول ورياضة</div>
+            <div class="items-grid">
+                <div class="item-card" id="card-اليمن السعيد" onclick="openCategory('اليمن السعيد', '🇾🇪')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🇾🇪</div>
+                    <div class="item-name">اليمن السعيد</div>
+                </div>
+                <div class="item-card" id="card-جغرافيا وعواصم" onclick="openCategory('جغرافيا وعواصم', '🌍')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🌍</div>
+                    <div class="item-name">جغرافيا وعواصم</div>
+                </div>
+                <div class="item-card" id="card-مسيرة لاعب" onclick="openCategory('مسيرة لاعب', '📋')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">📋</div>
+                    <div class="item-name">مسيرة لاعب</div>
+                </div>
+                <div class="item-card" id="card-كأس العالم" onclick="openCategory('كأس العالم', '🏆')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🏆</div>
+                    <div class="item-name">كأس العالم</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-group">
+            <div class="group-title">ألعاب وذكاء</div>
+            <div class="items-grid">
+                <div class="item-card" id="card-كلمات معكوسة" onclick="openCategory('كلمات معكوسة', '🗣️')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🗣️</div>
+                    <div class="item-name">كلمات معكوسة</div>
+                </div>
+                <div class="item-card" id="card-خمن الصورة" onclick="openCategory('خمن الصورة', '🧐')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🧐</div>
+                    <div class="item-name">خمن الصورة</div>
+                </div>
+                <div class="item-card" id="card-ألعاب وألغاز" onclick="openCategory('ألعاب وألغاز', '🎲')">
+                    <div class="info-icon">i</div>
+                    <div class="item-icon-img">🎲</div>
+                    <div class="item-name">ألعاب وألغاز</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-scorebar">
+            <div><span id="nameA-lbl">الفريق الأول</span> <span id="scoreA-lbl" class="score-val">0</span></div>
+            <div><span id="scoreB-lbl" class="score-val">0</span> <span id="nameB-lbl">الفريق الثاني</span></div>
+        </div>
+    </div>
+
+    <div id="screen-select-points" class="screen" style="justify-content: center; min-height: 85vh;">
+        <h2 id="match-category-title" style="color: #ff7e40; font-size: 32px; margin-bottom: 5px;">اسم القسم</h2>
+        <p style="color: #666666; font-size: 18px; margin-bottom: 20px;">اختر قيمة السؤال المطلوبة للفريق الخاص بك</p>
+
+        <div class="game-match-container">
+            <div class="points-col">
+                <span style="font-weight: bold; text-align: center; color: #ff521c;" id="points-title-A">فريق A</span>
+                <button class="point-btn" id="p-A-200" onclick="triggerQuestion('A', 200)">200</button>
+                <button class="point-btn" id="p-A-400" onclick="triggerQuestion('A', 400)">400</button>
+                <button class="point-btn" id="p-A-600" onclick="triggerQuestion('A', 600)">600</button>
+            </div>
+
+            <div class="focus-card">
+                <div id="focus-icon" style="font-size: 75px; margin-top: 45px;">🎬</div>
+                <div id="focus-name" class="item-name" style="font-size: 16px; padding: 12px 0;">تحميل...</div>
+            </div>
+
+            <div class="points-col">
+                <span style="font-weight: bold; text-align: center; color: #ff521c;" id="points-title-B">فريق B</span>
+                <button class="point-btn" id="p-B-200" onclick="triggerQuestion('B', 200)">200</button>
+                <button class="point-btn" id="p-B-400" onclick="triggerQuestion('B', 400)">400</button>
+                <button class="point-btn" id="p-B-600" onclick="triggerQuestion('B', 600)">600</button>
+            </div>
+        </div>
+
+        <button class="btn-orange" style="padding: 10px 35px; font-size: 16px; margin-top: 10px;" onclick="goToScreen('screen-main')">العودة للوحة الرئيسية</button>
+    </div>
+
+    <div id="screen-question" class="screen" style="justify-content: center; min-height: 80vh; text-align: center;">
+        <div class="timer-badge" id="timer">20</div>
+        
+        <div id="target-team-display" style="font-size: 24px; color: #ff521c; font-weight: bold; margin-bottom: 10px;"></div>
+        
+        <div style="margin-bottom: 20px;">
+            <p style="margin: 5px 0; font-weight: bold; color: #555;">وسائل المساعدة المتاحة لهذا السؤال:</p>
+            <div class="helpers-container" id="live-helpers">
+                <button class="helper-btn" id="helper-btn-twice" onclick="useHelper('twice')">✌️ جوابين</button>
+                <button class="helper-btn" id="helper-btn-call" onclick="useHelper('call')">📞 اتصال (+20ث)</button>
+                <button class="helper-btn" id="helper-btn-pit" onclick="useHelper('pit')">🕳️ الحفرة (X2)</button>
+            </div>
+        </div>
+
+        <div class="question-box" id="question-text">جاري تحميل السؤال...</div>
+        <div class="answer-box" id="answer-text">الإجابة الصحيحة هي: </div>
+
+        <div class="control-panel">
+            <button class="btn-ctrl fail" onclick="confirmAnswer(false)">غلط ❌</button>
+            <button class="btn-ctrl show-ans" id="btn-toggle-answer" onclick="toggleAnswer()">عرض الإجابة 👁️</button>
+            <button class="btn-ctrl success" onclick="confirmAnswer(true)">نجح ✅</button>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة البيانات الشاملة والموسعة بشكل كامل لجميع الأقسام لدعم التبديل العشوائي
+        const bigQuestionsDatabase = {
+            'كرة قدم أردنية': {
+                'A': {
+                    200: [
+                        { q: "ما هو اللقب الشهير الذي يُطلق على المنتخب الوطني الأردني لكرة القدم؟", a: "النشامى" },
+                        { q: "ما هو لون اللباس الأساسي للمنتخب الوطني الأردني؟", a: "اللون الأحمر (والرديف الأبيض)" },
+                        { q: "ما اسم الملعب الرئيسي التاريخي في عمان الذي يستضيف مباريات المنتخب الكبرى؟", a: "ستاد عمان الدولي" }
+                    ],
+                    400: [
+                        { q: "من هو الهداف التاريخي للمنتخب الأردني لكرة القدم برصيد 35 هدفاً؟", a: "حمزة الدردور" },
+                        { q: "لاعب أردني شهير حاز على لقب هداف الدوري لعدة مرات ويلقب بـ 'العندليب'؟", a: "أحمد هايل" },
+                        { q: "من هو النجم الأردني المحترف حالياً في صفوف نادي مونبلييه الفرنسي؟", a: "موسى التعمري" }
+                    ],
+                    600: [
+                        { q: "في أي عام حقق المنتخب الأردني إنجازاً تاريخياً بالوصول لنهائي كأس آسيا لأول مرة؟", a: "عام 2024 (في قطر)" },
+                        { q: "من هو أول مدرب قاد المنتخب الأردني للتأهل إلى نهائيات كأس آسيا لأول مرة في تاريخه عام 2004؟", a: "المدرب المصري الراحل محمود الجوهري" },
+                        { q: "كم مرة تأهل المنتخب الأردني لكرة القدم إلى الملحق العالمي المؤهل لكأس العالم (كان ضد الأوروغواي)؟", a: "مرة واحدة (عام 2013)" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هو النادي الأردني الذي يرتدي اللون الأخضر والأسود ويعتبر الغريم التقليدي للفيصلي؟", a: "نادي الوحدات" },
+                        { q: "ما هو النادي الأردني الذي يُلقب بـ 'شيخ الأندية الأردنية' وتأسس عام 1932؟", a: "نادي الفيصلي" },
+                        { q: "ما هو النادي الأردني الشهير الذي يقع في مدينة إربد ويلقب بـ 'غزلان الشمال'؟", a: "نادي الرمثا" }
+                    ],
+                    400: [
+                        { q: "من هو المدرب العربي القدير الذي قاد النشامى لدخول التاريخ ووصافة كأس آسيا 2023؟", a: "الحسين عموتة" },
+                        { q: "حارس مرمى أردني أسطوري لقب بـ 'حوت آسيا' واعتزل دولياً بعد مسيرة حافلة، من هو؟", a: "عامر شفيع" },
+                        { q: "من هو النجم الأردني الذي سجل هدف الفوز التاريخي للأردن على أستراليا في كأس آسيا 2019؟", a: "أنس بني ياسين" }
+                    ],
+                    600: [
+                        { q: "ما هو النادي الأردني الأكثر فوزاً بلقب الدوري الأردني للمحترفين عبر التاريخ؟", a: "نادي الفيصلي" },
+                        { q: "في أي عام تأسس الاتحاد الأردني لكرة القدم رسمياً؟", a: "عام 1949" },
+                        { q: "أي نادٍ أردني حقق بطولة كأس الاتحاد الآسيوي لمرتين متتاليتين عامي 2005 و 2006؟", a: "نادي الفيصلي" }
+                    ]
+                }
+            },
+            'شارع الجوعانين': {
+                'A': {
+                    200: [
+                        { q: "ما هي الأكلة الشعبية الأردنية الأولى التي تُقدم في المناسبات وتؤكل باليد اليمنى؟", a: "المنسف" },
+                        { q: "خبز أردني تقليدي رقيق جداً يُستخدم بشكل أساسي تحت الأرز في وجبة المنسف؟", a: "خبز الشراك" },
+                        { q: "ما اسم الوجبة الشعبية المكونة من الفول والحمص والمسبحة وتعتبر الفطور الأشهر بالأردن؟", a: "الحمص والفلافل" }
+                    ],
+                    400: [
+                        { q: "شارع شهير جداً في العاصمة عمان يكتظ بمطاعم الوجبات والمقاهي على مدار 24 ساعة، ما اسمه الحقيقي؟", a: "شارع المدينة المنورة" },
+                        { q: "حلويات شعبية أردنية تشتهر بها مدينة السلط وتصنع من رقائق العجين والسمن والبلدي؟", a: "اللزاقيات" },
+                        { q: "أكلة شعبية أردنية دافئة تطبخ في الشتاء وتتكون من عجين يُطبخ مع اللبن والعدس المجروش؟", a: "الرشوف" }
+                    ],
+                    600: [
+                        { q: "ما هو المكون الأساسي السائل الذي يُسقى به الجميد في المنسف الأردني الأصيل؟", a: "المريس (المستخلص من الجميد الكركي)" },
+                        { q: "أكلة تراثية شمالية في الأردن تعتمد على طبقات العجين والبصل وزيت الزيتون والدجاج والكمون، ما هي؟", a: "المكمورة" },
+                        { q: "أكلة أردنية شعبية قديمة تصنع من قمح مجروش ومطبوخ باللبن والسمن البلدي، تسمى؟", a: "الجريشة" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "مطعم حبيبة الشهير في وسط البلد بعمان، ما هي الحلوى التي يتميز بتقديمها؟", a: "الكنافة" },
+                        { q: "ما هو المشروب الساخن الذي يعتبر رمزاً للضيافة والترحيب بالضيف في الأردن؟", a: "القهوة السادة (العربية)" },
+                        { q: "مادة بيضاء كروية جافة تصنع من حليب الأغنام وتعتبر المكون السحري للمنسف، ما هي؟", a: "الجميد" }
+                    ],
+                    400: [
+                        { q: "ما هي المحافظة الأردنية الشهيرة بإنتاج أفضل وأجود أنواع الجميد البلدي؟", a: "محافظة الكرك" },
+                        { q: "ما اسم المطعم التاريخي القديم في وسط بلد عمان المشهور بتقديم الحمص والفلافل وزارته شخصيات عالمية؟", a: "مطعم هاشم" },
+                        { q: "ما هي أكلة 'المجدرة' الأردنية، ما هما المكونان الأساسيان فيها؟", a: "العدس والأرز (أو البرغل) مع البصل المحمر" }
+                    ],
+                    600: [
+                        { q: "حلوى تراثية أردنية تصنع من الحليب المكثف والنشا وتزين بالفستق الحلبي وتقدم باردة، ما هي؟", a: "الهيطلية" },
+                        { q: "ما هي الوجبة التراثية الأردنية التي تطبخ تحت الأرض في حفرة من الفحم تسمى الزرب؟", a: "الزرب (المندي الأردني)" },
+                        { q: "ما اسم الخبز السميك والمستدير الذي يخبز على جمر النار مباشرة في الصحراء الأردنية؟", a: "خبز العربود" }
+                    ]
+                }
+            },
+            'شعارات أردنية': {
+                'A': {
+                    200: [
+                        { q: "ما الطائر الموجود في أعلى شعار المملكة الأردنية الهاشمية ويرمز للقوة والشموخ؟", a: "العقاب" },
+                        { q: "ما اسم التاج الذي يعلو الشعار الرسمي للملكة الأردنية الهاشمية؟", a: "التاج الملكي الهاشمي" }
+                    ],
+                    400: [
+                        { q: "ماذا يمثل اللون الأخضر في العلم الأردني؟", a: "الدولة الفاطمية" },
+                        { q: "ماذا يمثل اللون الأسود في العلم الأردني؟", a: "الدولة العباسية" }
+                    ],
+                    600: [
+                        { q: "كم عدد أطراف النجمة الموجودة داخل المثلث الأحمر في العلم الأردني؟", a: "7 أطراف (النجمة السباعية)" },
+                        { q: "إلى ماذا ترمز النجمة السباعية في العلم الأردني؟", a: "السبع المثاني (سورة الفاتحة)" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هي العبارة المكتوبة في الشريط الأصفر أسفل شعار المملكة الأردنية الهاشمية؟", a: "ملك المملكة الأردنية الهاشمية - الراجي من الله التوفيق والسداد" },
+                        { q: "ما اسم العلم الذي اشتقت منه ألوان العلم الأردني الحالي؟", a: "علم الثورة العربية الكبرى" }
+                    ],
+                    400: [
+                        { q: "ماذا يمثل اللون الأبيض في العلم الأردني؟", a: "الدولة الأموية" },
+                        { q: "ماذا يمثل المثلث الأحمر في العلم الأردني؟", a: "مملكة الحجاز (أو الأسرة الهاشمية)" }
+                    ],
+                    600: [
+                        { q: "ما هو الشعار اللفظي الرسمي الذي أطلقه جلالة الملك عبدالله الثاني لتعزيز الهوية والعمل الجماعي؟", a: "الأردن أولاً" },
+                        { q: "ما هما السلاحان المتقاطعان خلف الدرع في شعار المملكة الأردنية الهاشمية؟", a: "السيف والترس (أو القوس والسهام)" }
+                    ]
+                }
+            },
+            'الأردن': {
+                'A': {
+                    200: [
+                        { q: "ما هي المدينة الوردية الأثرية التي تعتبر من عجائب الدنيا السبع في الأردن؟", a: "البتراء" },
+                        { q: "ما هو أخفض منخفض جغرافي على سطح الأرض ويقع في الأردن؟", a: "البحر الميت" }
+                    ],
+                    400: [
+                        { q: "من هو مؤسس إمارة شرق الأردن في عام 1921؟", a: "الملك عبد الله الأول بن الحسين" },
+                        { q: "ما اسم النهر الذي يفصل جغرافياً بين الأردن وفلسطين؟", a: "نهر الأردن" }
+                    ],
+                    600: [
+                        { q: "في أي عام نال الأردن استقلاله الرسمي التام؟", a: "عام 1946 (25 أيار)" },
+                        { q: "ما هو الاسم التاريخي القديم الذي كان يُطلق على مدينة جرش الأثرية؟", a: "جراسا" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هي عاصمة المملكة الأردنية الهاشمية الحالية؟", a: "عمان" },
+                        { q: "ما هو المنفذ البحري الوحيد للمملكة الأردنية الهاشمية؟", a: "مدينة العقبة (على البحر الأحمر)" }
+                    ],
+                    400: [
+                        { q: "ما هو الاسم التاريخي القديم الذي كان يُطلق على مدينة عمان في عهد البطالمة؟", a: "فيلادلفيا" },
+                        { q: "ما هي المدينة الأردنية الشمالية الكبرى التي تُلقب بـ 'عروس الشمال'؟", a: "إربد" }
+                    ],
+                    600: [
+                        { q: "من هو الملك الأردني الذي لُقب بـ 'الملك الباني' وقاد الأردن لمدار عقود؟", a: "الملك الحسين بن طلال" },
+                        { q: "ما اسم المحمية الطبيعية الأكبر في الأردن والتي تقع في محافظة الطفيلة؟", a: "محمية ضانا" }
+                    ]
+                }
+            },
+            'اليمن السعيد': {
+                'A': {
+                    200: [
+                        { q: "ما هي العاصمة التاريخية لاليمن والمعروفة بأسواقها الفريدة؟", a: "صنعاء" },
+                        { q: "ما هو الميناء البحري الشهير والرئيسي الواقع في جنوب اليمن؟", a: "عدن" }
+                    ],
+                    400: [
+                        { q: "ما هي الجزيرة اليمنية الساحرة التي تشتهر بشجرة دم الأخوين النادرة؟", a: "جزيرة سقطرى" },
+                        { q: "ما اسم السد التاريخي العظيم الذي تم بناؤه في اليمن قديماً؟", a: "سد مأرب" }
+                    ],
+                    600: [
+                        { q: "من هي الملكة اليمنية التاريخية القديمة التي ذكرت في القرآن الكريم؟", a: "الملكة بلقيس (ملكة سبأ)" },
+                        { q: "ما هي الدولة الحميرية الشهيرة التي حكمت اليمن واشتهرت بخطها التاريخي؟", a: "مملكة حمير" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هي العملة الرسمية المستخدمة في جمهورية اليمن؟", a: "الريال اليمني" },
+                        { q: "ما هو المضيق المائي الاستراتيجي الذي يشرف عليه اليمن ويربط البحر الأحمر ببحر العرب؟", a: "مضيق باب المندب" }
+                    ],
+                    400: [
+                        { q: "مدينة يمنية تاريخية تشتهر بنطاحات السحاب الطينية القديمة وتسمى شيكاغو الصحراء؟", a: "مدينة شبام حضرموت" },
+                        { q: "ما هي المملكة القديمة التي كانت عاصمتها مدينة تمنع في اليمن؟", a: "مملكة قتبان" }
+                    ],
+                    600: [
+                        { q: "ما اسم الخط المسند الذي كان يكتب به اليمانيون القدامى رسائلهم؟", a: "الخط المسند" },
+                        { q: "من هو التبع اليماني الشهير الذي ذكر في القرآن الكريم في سورة ق؟", a: "تبّع" }
+                    ]
+                }
+            },
+            'جغرافيا وعواصم': {
+                'A': {
+                    200: [
+                        { q: "ما هي عاصمة جمهورية مصر العربية؟", a: "القاهرة" },
+                        { q: "ما هي عاصمة المملكة العربية السعودية؟", a: "الرياض" }
+                    ],
+                    400: [
+                        { q: "ما هي أكبر دولة في العالم من حيث المساحة الجغرافية؟", a: "روسيا" },
+                        { q: "ما هو أطول نهر في العالم ويمر في قارة أفريقيا؟", a: "نهر النيل" }
+                    ],
+                    600: [
+                        { q: "ما هي عاصمة اليابان الحالية؟", a: "طوكيو" },
+                        { q: "ما هي الدولة الأفريقية الوحيدة التي يمر بها خط الاستواء وخط غرينتش معاً؟", a: "لا توجد دولة (يلتقيان في المحيط الأطلسي، لكن غانا الأقرب)" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هي عاصمة الجمهورية اللبنانية؟", a: "بيروت" },
+                        { q: "ما هي عاصمة دولة قطر؟", a: "الدوحة" }
+                    ],
+                    400: [
+                        { q: "ما هي أصغر دولة في العالم من حيث المساحة وتحيط بها مدينة روما؟", a: "الفاتيكان" },
+                        { q: "ما هي أعلى قمة جبلية في العالم وتوجد في جبال الهيمالايا؟", a: "قمة إيفريست" }
+                    ],
+                    600: [
+                        { q: "ما هي عاصمة أستراليا الفيدرالية؟", a: "كانبرا" },
+                        { q: "ما هي الدولة التي تمتلك أكبر عدد من الجزر في العالم (أكثر من 200 ألف جزيرة)؟", a: "السويد" }
+                    ]
+                }
+            },
+            'مسيرة لاعب': {
+                'A': {
+                    200: [
+                        { q: "لاعب أرجنتيني، بدأ في برشلونة وحقق كأس العالم 2022 و8 كرات ذهبية، من هو؟", a: "ليونيل ميسي" },
+                        { q: "لاعب برتغالي، لعب لريال مدريد ويوفنتوس والنصر الحالي، هداف التاريخ؟", a: "كريستيانو رونالدو" }
+                    ],
+                    400: [
+                        { q: "لاعب مصري عالمي، انتقل من روما إلى ليفربول وأصبح أحد أساطير الدوري الإنجليزي؟", a: "محمد صلاح" },
+                        { q: "لاعب فرنسي شاب، انتقل حديثاً من باريس إلى ريال مدريد ويرتدي الرقم 9؟", a: "كيليان مبابي" }
+                    ],
+                    600: [
+                        { q: "لاعب فرنسي من أصول جزائرية، فاز بالكرة الذهبية 2022 مع ريال مدريد ويلعب بالاتحاد السعودي؟", a: "كريم بنزيما" },
+                        { q: "صانع ألعاب بلجيكي أسطوري يعتبر عقل نادي مانشستر سيتي الإنجليزي، من هو؟", a: "كيفين دي بروين" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "الأسطورة البرازيلية الراحل، اللاعب الوحيد في التاريخ الفائز بـ 3 كؤوس عالم؟", a: "بيليه" },
+                        { q: "الأسطورة الأرجنتيني الراحل صاحب هدف 'يد الله' الشهير في مونديال 1986؟", a: "دييغو مارادونا" }
+                    ],
+                    400: [
+                        { q: "حارس مرمى إيطالي أسطوري قاد بلاده للفوز بكأس العالم 2006 واعتزل في سن كبيرة؟", a: "جانلويجي بوفون" },
+                        { q: "لاعب وسط كرواتي مخضرم، فاز بالكرة الذهبية 2018 ويلعب لريال مدريد؟", a: "لوكا مودريتش" }
+                    ],
+                    600: [
+                        { q: "من هو اللاعب الأفريقي الوحيد في التاريخ الذي نجح في الفوز بالكرة الذهبية (بالون دور)؟", a: "جورج وياه (لاعب ليبيريا)" },
+                        { q: "المهاجم السويدي العملاق الذي لعب لبرشلونة والميلان وباريس واشتهر بتصريحاته المغرورة؟", a: "زلاتان إبراهيموفيتش" }
+                    ]
+                }
+            },
+            'كأس العالم': {
+                'A': {
+                    200: [
+                        { q: "ما هي الدولة العربية التي استضافت نسخة كأس العالم لأول مرة عام 2022؟", a: "دولة قطر" },
+                        { q: "أي منتخب فاز بلقب كأس العالم الأخير في قطر 2022؟", a: "منتخب الأرجنتين" }
+                    ],
+                    400: [
+                        { q: "ما هي الدولة الأكثر تتوّيجاً ببطولات كأس العالم لكرة القدم عبر التاريخ (5 مرات)؟", a: "البرازيل" },
+                        { q: "كم عدد المنتخبات التي شاركت في بطولة كأس العالم قطر 2022؟", a: "32 منتخباً" }
+                    ],
+                    600: [
+                        { q: "من هو اللاعب التاريخي الأكثر تسجيلاً للأهداف في نهائيات كأس العالم برصيد 16 هدفاً؟", a: "الألماني ميروسلاف كلوزه" },
+                        { q: "في أي عام أقيمت أول بطولة لكأس عالم في التاريخ، وفازت بها الأوروغواي؟", a: "عام 1930" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "كم مرة يُقام كأس العالم لكرة القدم؟", a: "كل 4 سنوات" },
+                        { q: "أي منتخب فاز بكأس العالم 2018 التي أقيمت في روسيا؟", a: "منتخب فرنسا" }
+                    ],
+                    400: [
+                        { q: "من هو المنتخب الأوروبي الذي فاز بكأس العالم 4 مرات، آخرها عام 2014؟", a: "ألمانيا" },
+                        { q: "ما هي الدولة العربية التي حققت أول فوز عربي في تاريخ كأس العالم (كان ضد المكسيك 1978)؟", a: "تونس" }
+                    ],
+                    600: [
+                        { q: "من هو اللاعب الوحيد الذي سجل هاتريك (3 أهداف) في نهائي كأس العالم 2022؟", a: "كيليان مبابي" },
+                        { q: "ما اسم الكأس الأصلية السابقة لكأس العالم والتي امتلكتها البرازيل للأبد؟", a: "كأس جول ريميه" }
+                    ]
+                }
+            },
+            'عالم الحيوان': {
+                'A': {
+                    200: [
+                        { q: "ما هو الحيوان الضخم الذي يُلقب بسفينة الصحراء؟", a: "الجمل" },
+                        { q: "ما هو الحيوان الذي يُلقب بملك الغابة؟", a: "الأسد" }
+                    ],
+                    400: [
+                        { q: "ما هو الطائر الوحيد الذي يستطيع الطيران إلى الخلف؟", a: "الطائر الطنان" },
+                        { q: "ما هو أسرع حيوان بري على وجه الأرض؟", a: "الفهد" }
+                    ],
+                    600: [
+                        { q: "كم عدد قلوب الأخطبوط الكائن البحري الذكي؟", a: "3 قلوب" },
+                        { q: "حيوان بري لا يشرب الماء طوال حياته وإذا شرب يموت، ما هو؟", a: "الفأر الكنغري" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هو أطول حيوان بري في العالم؟", a: "الزرافة" },
+                        { q: "ما هو الطائر الأكبر حجماً في العالم ولا يستطيع الطيران؟", a: "النعامة" }
+                    ],
+                    400: [
+                        { q: "ما هو أضخم كائن حي يعيش على كوكب الأرض حالياً؟", a: "الحوت الأزرق" },
+                        { q: "ما هو الحيوان الثديي الوحيد الذي يستطيع الطيران الحقيقي؟", a: "الخفاش" }
+                    ],
+                    600: [
+                        { q: "ما هو اسم صغير العقاب أو النسر؟", a: "الهيثم" },
+                        { q: "ما هو الحيوان الذي يمتلك أكبر ذاكرة ويحزن على موتاه كالبشر؟", a: "الفيل" }
+                    ]
+                }
+            },
+            'تكنولوجيا': {
+                'A': {
+                    200: [
+                        { q: "ما هي الشركة العملاقة المنتجة لهواتف الآيفون؟", a: "شركة أبل (Apple)" },
+                        { q: "ما هو محرك البحث الأكثر استخداماً وشهرة في العالم؟", a: "جوجل (Google)" }
+                    ],
+                    400: [
+                        { q: "ما هي لغة البرمجة الشهيرة المستخدمة لبناء صفحات الويب التفاعلية؟", a: "جافا سكريبت (JavaScript)" },
+                        { q: "ما هو نظام التشغيل المفتوح المصدر والمستخدم في أغلب الهواتف الذكية؟", a: "أندرويد (Android)" }
+                    ],
+                    600: [
+                        { q: "ماذا تعني الاختصارات الشهيرة (WWW) في عناوين المواقع؟", a: "الشبكة العنكبوتية العالمية (World Wide Web)" },
+                        { q: "ما اسم أول كمبيوتر إلكتروني بالكامل تم اختراعه في العالم عام 1946؟", a: "إينيـاك (ENIAC)" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هي شركة التكنولوجيا التي يملكها الملياردير إيلون ماسك وتصنع سيارات كهربائية؟", a: "تسلا (Tesla)" },
+                        { q: "ما اسم منصة الفيديو الأكبر عالمياً والمملوكة لشركة جوجل؟", a: "يوتيوب (YouTube)" }
+                    ],
+                    400: [
+                        { q: "ما هي وحدة المعالجة المركزية بالكمبيوتر وتسمى اختصاراً؟", a: "CPU" },
+                        { q: "ما هي أول شبكة تواصل اجتماعي تجاوزت حاجز المليار مستخدم نشط؟", a: "فيسبوك (Facebook)" }
+                    ],
+                    600: [
+                        { q: "ما هي التقنية التي تتيح للأجهزة الاتصال اللاسلكي قصير المدى وسميت على اسم ملك دنماركي؟", a: "بلوتوث (Bluetooth)" },
+                        { q: "ما اسم عملة مشفرة رقمية ظهرت عام 2009 وتعتبر الأغلى عالمياً؟", a: "البيتكوين (Bitcoin)" }
+                    ]
+                }
+            },
+            'معلومات عامة': {
+                'A': {
+                    200: [
+                        { q: "ما هو الغاز الأساسي لـ تنفس الكائنات الحية؟", a: "الأكسجين" },
+                        { q: "كم عدد ألوان قوس قزح الرئيسية؟", a: "7 ألوان" }
+                    ],
+                    400: [
+                        { q: "ما هو الكوكب الأحمر القريب من الأرض في المجموعة الشمسية؟", a: "كوكب المريخ" },
+                        { q: "ما هو أقرب نجم إلى كوكب الأرض؟", a: "الشمس" }
+                    ],
+                    600: [
+                        { q: "كم عدد عظام الجسم البشري عند الشخص البالغ؟", a: "206 عظمة" },
+                        { q: "ما هو العنصر الكيميائي السائل في درجة الحرارة العادية ويستخدم بمقاييس الحرارة؟", a: "الزئبق" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هو أكبر المحيطات مساحة على وجه الأرض؟", a: "المحيط الهادئ" },
+                        { q: "ما هي المادة التي تشكل حوالي 70% من جسم الإنسان؟", a: "الماء" }
+                    ],
+                    400: [
+                        { q: "ما هو اللون المكون من دمج اللونين الأزرق والأصفر؟", a: "الأخضر" },
+                        { q: "ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟", a: "القلب" }
+                    ],
+                    600: [
+                        { q: "ما هو المكون الأساسي للماس والجرانيت؟", a: "الكربون" },
+                        { q: "ما هو الفيتامين الذي يصنعه الجسم تلقائياً عند التعرض لأشعة الشمس؟", a: "فيتامين د (Vitamin D)" }
+                    ]
+                }
+            },
+            'تاريخ': {
+                'A': {
+                    200: [
+                        { q: "من هم بناة الأهرامات الثلاثة الشهيرة في الجيزة؟", a: "الفراعنة (المصريون القدماء)" },
+                        { q: "من هو القائد المسلم الذي فتح الأندلس؟", a: "طارق بن زياد" }
+                    ],
+                    400: [
+                        { q: "ما هي المدينة اليونانية القديمة التي تعتبر مهد الديمقراطية في العالم؟", a: "أثينا" },
+                        { q: "من هو القائد الأيوبي الكردي الذي حرر القدس في معركة حطين؟", a: "صلاح الدين الأيوبي" }
+                    ],
+                    600: [
+                        { q: "في أي عام اندلعت الحرب العالمية الأولى؟", a: "عام 1914" },
+                        { q: "ما هي الامبراطورية التي سقطت رسمياً بعد فتح القسطنطينية على يد محمد الفاتح؟", a: "الإمبراطورية البيزنطية" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "من هو الرحالة العربي الشهير الذي طاف العالم وكتب كتاب تحفة النظار؟", a: "ابن بطوطة" },
+                        { q: "أي دولة قامت ببناء سور الصين العظيم لحماية حدودها؟", a: "الصين" }
+                    ],
+                    400: [
+                        { q: "من هو المكتشف الجغرافي الذي ينسب له اكتشاف أمريكا عام 1492؟", a: "كريستوفر كولومبوس" },
+                        { q: "ما اسم الثورة الشهيرة التي قامت عام 1789 وشعارها الحرية والإخاء والمساواة؟", a: "الثورة الفرنسية" }
+                    ],
+                    600: [
+                        { q: "في أي عام انتهت الحرب العالمية الثانية رسمياً؟", a: "عام 1945" },
+                        { q: "من هو القائد القرطاجي الشهير الذي عبر جبال الألب بالفيلة لغزو روما؟", a: "هانيبال (حنبعل)" }
+                    ]
+                }
+            },
+            'عالم الشعر': {
+                'A': {
+                    200: [
+                        { q: "من هو الشاعر المصري الملقب بأمير الشعراء؟", a: "أحمد شوقي" },
+                        { q: "من هو شاعر الرسول صلى الله عليه وسلم الذي كان يدافع عنه؟", a: "حسان بن ثابت" }
+                    ],
+                    400: [
+                        { q: "من هو الشاعر العباسي الشهير صاحب البيت: 'الخيل والليل والبيداء تعرفني'؟", a: "المتنبي" },
+                        { q: "ما هي القصائد السبع الطوال الشهيرة التي كانت تُعلق على جدار الكعبة قديماً؟", a: "المعلقات" }
+                    ],
+                    600: [
+                        { q: "من هو الشاعر الجاهلي صاحب المعلقة الشهيرة 'قفا نبك من ذكرى حبيب ومنزل'؟", a: "امرؤ القيس" },
+                        { q: "من هو الشاعر صاحب لقب 'صريع الغواني' في العصر العباسي؟", a: "مسلم بن الوليد" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "شاعر فلسطيني شهير من مؤلفاته ديوان 'أثر الفراشة' و'سجل أنا عربي'؟", a: "محمود درويش" },
+                        { q: "من هو الشاعر الملقب بـ 'شاعر النيل' وعاصر أحمد شوقي؟", a: "حافظ إبراهيم" }
+                    ],
+                    400: [
+                        { q: "ما هو البحر الشعري الذي يُلقب ببحر الجود والاتساع في علم العروض؟", a: "البحر الطويل" },
+                        { q: "من هو الشاعر العباسي الفيلسوف الذي لُقب بـ 'رهين المحبسين'؟", a: "أبو العلاء المعري" }
+                    ],
+                    600: [
+                        { q: "من هو واضع علم العروض وقام بحصر بحور الشعر العربي؟", a: "الخليل بن أحمد الفراهيدي" },
+                        { q: "شاعرة جاهلية وإسلامية اشتهرت بشعر الرثاء لأخيها صخر، من هي؟", a: "الخنساء" }
+                    ]
+                }
+            },
+            'لغة وأدب': {
+                'A': {
+                    200: [
+                        { q: "ما هو الحرف الذي تتميز به اللغة العربية عن سائر لغات العالم؟", a: "حرف الضاد" },
+                        { q: "من هو الكاتب الروائي العربي الحاصل على جائزة نوبل للآداب عام 1988؟", a: "نجيب محفوظ" }
+                    ],
+                    400: [
+                        { q: "ما هو الاسم الحقيقي للكاتب الشهير 'الجاحظ' صاحب كتاب البخلاء؟", a: "عمرو بن بحر" },
+                        { q: "ما هي الكلمة المرادفة لـ 'الوسن' في اللغة العربية؟", a: "النعاس الخفيف" }
+                    ],
+                    600: [
+                        { q: "ما هو الجمع الصحيح لكلمة 'عندليب' في المعاجم العربية؟", a: "عنادل" },
+                        { q: "من هو مؤلف كتاب 'مقدمة' الشهير في علم الاجتماع والتاريخ؟", a: "ابن خلدون" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما اسم كتاب النحو الأشهر الصادر عن العالم الفارسي 'سيبويه'؟", a: "الكتاب" },
+                        { q: "ما اسم المعجم اللغوي الضخم والمشهور الذي ألفه ابن منظور؟", a: "لسان العرب" }
+                    ],
+                    400: [
+                        { q: "من هو الأديب المصري الذي لقب بعميد الأدب العربي وألف كتاب 'الأيام'؟", a: "طه حسين" },
+                        { q: "ما هو أصل وجذر كلمة 'استراتيجية' تاريخياً في القواميس؟", a: "يوناني (وتعني فن القيادة العسكرية)" }
+                    ],
+                    600: [
+                        { q: "ما اسم الرواية الشهيرة للكاتب العالمي إرنست همنغواي وحصل بها على نوبل؟", a: "العجوز والبحر" },
+                        { q: "ما اسم الشاعر والأديب الذي ألف كتاب 'طوق الحمامة في الألفة والألاف'؟", a: "ابن حزم الأندلسي" }
+                    ]
+                }
+            },
+            'معاني القرآن': {
+                'A': {
+                    200: [
+                        { q: "ما معنى كلمة 'الفرقان' التي وُصف بها القرآن الكريم؟", a: "الذي يفرق بين الحق والباطل" },
+                        { q: "ما المقصود بـ 'الصمد' في سورة الإخلاص؟", a: "الذي تصمد وتتجه إليه الخلائق في حوائجها" }
+                    ],
+                    400: [
+                        { q: "ما معنى كلمة 'الخُنَّس' المذكورة في سورة التكوير؟", a: "النجوم التي تختفي نهاراً وتظهر ليلاً" },
+                        { q: "ما معنى كلمة 'غاسق' في قوله تعالى: 'ومن شر غاسق إذا وقب'؟", a: "الليل إذا أظلم" }
+                    ],
+                    600: [
+                        { q: "ما معنى كلمة 'عسعس' في قوله تعالى: 'والليل إذا عسعس'؟", a: "أقبل بظلامه (أو أدبر)" },
+                        { q: "ما معنى 'نمرقة' المذكورة في قوله تعالى 'ونمارق مصفوفة'؟", a: "الوسائد والوسائد التي يُتَّكأ عليها" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما معنى كلمة 'القارعة' في القرآن الكريم؟", a: "اسم من أسماء يوم القيامة" },
+                        { q: "ما المقصود بـ 'الكوثر' في سورة الكوثر؟", a: "نهر في الجنة أعطاه الله للنبي" }
+                    ],
+                    400: [
+                        { q: "ما معنى كلمة 'المشئمة' في قوله تعالى: 'وأصحاب المشئمة'؟", a: "أصحاب الشمال" },
+                        { q: "ما معنى 'العهن المنفوش' في سورة القارعة؟", a: "الصوف المتطاير المصبوغ بألوان مختلفة" }
+                    ],
+                    600: [
+                        { q: "ما معنى كلمة 'الرَّقِيم' المذكورة في سورة الكهف؟", a: "اللوح الذي كُتبت فيه أسماء أصحاب الكهف" },
+                        { q: "ما المقصود بـ 'الساهور' في التفسير واللغة؟", a: "وجه الأرض (أو أرض الساهرة وهي أرض المحشر)" }
+                    ]
+                }
+            },
+            'الصحابة': {
+                'A': {
+                    200: [
+                        { q: "من هو الصحابي الجليل الملقب بالفاروق وثاني الخلفاء الراشدين؟", a: "عمر بن الخطاب" },
+                        { q: "من هو أول الخلفاء الراشدين ورفيق الرسول في الهجرة؟", a: "أبو بكر الصديق" }
+                    ],
+                    400: [
+                        { q: "من هو الصحابي الجليل الملقب بسيف الله المسلول؟", a: "خالد بن الوليد" },
+                        { q: "من هو الصحابي ذو النورين الذي تستحي منه الملائكة؟", a: "عثمان بن عفان" }
+                    ],
+                    600: [
+                        { q: "من هو أمين هذه الأمة، الصحابي الذي قاد جيوش الشام؟", a: "أبو عبيدة عامر بن الجراح" },
+                        { q: "من هو الصحابي الذي اهتز لوفاته عرش الرحمن؟", a: "سعد بن معاذ" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "من هو أول من أسلم من الصبيان وابن عم الرسول؟", a: "علي بن أبي طالب" },
+                        { q: "من هو مؤذن الرسول صلى الله عليه وسلم وصاحب الصوت الندي؟", a: "بلال بن رباح" }
+                    ],
+                    400: [
+                        { q: "من هو الصحابي الشاب الملقب بحِـبّ رسول الله وابن حِـبّه؟", a: "أسامة بن زيد" },
+                        { q: "صحابي جليل لقب بـ 'ترجمان القرآن' وحبر الأمة لعلمه الكثيف؟", a: "عبد الله بن عباس" }
+                    ],
+                    600: [
+                        { q: "من هو الصحابي الذي كان جبريل عليه السلام ينزل في صورته غالباً؟", a: "دحية الكلبي" },
+                        { q: "من هو الصحابي الملقب بـ 'باحث عن الحقيقة' ودل المسلمين على حفر الخندق؟", a: "سلمان الفارسي" }
+                    ]
+                }
+            },
+            'قصص الأنبياء': {
+                'A': {
+                    200: [
+                        { q: "من هو النبي الذي التهمه الحوت وبقي في بطنه يسبح الله؟", a: "يونس عليه السلام" },
+                        { q: "من هو أبو الأنبياء الذي نجاه الله من نيران نمرود؟", a: "إبراهيم عليه السلام" }
+                    ],
+                    400: [
+                        { q: "من هو كليم الله، النبي الذي انشق له البحر بعصاه؟", a: "موسى عليه السلام" },
+                        { q: "من هو نبي الله الذي تميز بالصبر الشديد على المرض وفقد المال والأهل؟", a: "أيوب عليه السلام" }
+                    ],
+                    600: [
+                        { q: "من هو النبي الذي أوتي ملكاً عظيماً وعلمه الله لغة الطير؟", a: "سليمان عليه السلام" },
+                        { q: "من هو النبي الذي صارع قومه بصنع سفينة ضخمة ببلاد لا بحر فيها؟", a: "نوح عليه السلام" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "من هو أول نبي وخلق الله البشرية من نسل أبينا؟", a: "آدم عليه السلام" },
+                        { q: "من هو النبي الذي اشتهر بجماله الشديد وغدر به إخوته بإلقائه في البئر؟", a: "يوسف عليه السلام" }
+                    ],
+                    400: [
+                        { q: "من هو نبي الله الذي كان يصنع من الطين كهيئة الطير فينفخ فيه فيكون طيراً بإذن الله؟", a: "عيسى عليه السلام" },
+                        { q: "من هو النبي الذي كان يلين في يده الحديد ويصنع الدروع ويغني بصوت جميل؟", a: "داود عليه السلام" }
+                    ],
+                    600: [
+                        { q: "من هو النبي الذي رفعه الله إلى السماء ولم يمت بعد؟", a: "عيسى عليه السلام" },
+                        { q: "من هو النبي الذي بعثه الله إلى قوم ثمود وكانت معجزته الناقة؟", a: "صالح عليه السلام" }
+                    ]
+                }
+            },
+            'السيرة النبوية': {
+                'A': {
+                    200: [
+                        { q: "في أي مدينة ولد النبي محمد صلى الله عليه وسلم؟", a: "مكة المكرمة" },
+                        { q: "إلى أي مدينة هاجر الرسول صلى الله عليه وسلم؟", a: "المدينة المنورة (يثرب)" }
+                    ],
+                    400: [
+                        { q: "ما هي أولى غزوات الرسول صلى الله عليه وسلم والمسلمين ضد قريش؟", a: "غزوة بدر الكبرى" },
+                        { q: "ما هي الغزوة التي هُزم فيها المسلمون بسبب مخالفة الرماة للأوامر؟", a: "غزوة أحد" }
+                    ],
+                    600: [
+                        { q: "من هي مرضعة الرسول محمد صلى الله عليه وسلم في البادية؟", a: "حليمة السعدية" },
+                        { q: "كم دامت فترة الدعوة الإسلامية سراً في مكة قبل الجهر بها؟", a: "3 سنوات" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "من هي أول زوجات الرسول صلى الله عليه وسلم وأول من آمن به؟", a: "خديجة بنت خويلد" },
+                        { q: "ما اسم الغار الذي كان يتعبد فيه النبي ونزل فيه الوحي لأول مرة؟", a: "غار حراء" }
+                    ],
+                    400: [
+                        { q: "في أي عام هجري تم فتح مكة وعاد المسلمون إليها منتصرين؟", a: "8 هجرية" },
+                        { q: "ما اسم الناقة التي ركبها الرسول صلى الله عليه وسلم أثناء الهجرة المباركة؟", a: "القصواء" }
+                    ],
+                    600: [
+                        { q: "ما اسم الغزوة التي حفر فيها المسلمون خندقاً لحماية المدينة؟", a: "غزوة الخندق (الأحزاب)" },
+                        { q: "كم كان عمر النبي صلى الله عليه وسلم عندما توفي ونزل الرفيق الأعلى؟", a: "63 سنة" }
+                    ]
+                }
+            },
+            'عطور عربية': {
+                'A': {
+                    200: [
+                        { q: "ما هو المكون الأساسي الفاخر المستخرج من أشجار معمرة لصناعة البخور؟", a: "العود" },
+                        { q: "ما هو المصدر الطبيعي لـ مسك الغزال الفاخر؟", a: "غدة في بطن غزال المسك" }
+                    ],
+                    400: [
+                        { q: "ما هي المدينة السعودية الشهيرة بإنتاج أفخر أنواع عطور الورد في العالم؟", a: "الطائف (الورد الطائفي)" },
+                        { q: "ما هو العنصر العطري الثمين الناتج من أمعاء حوت العنبر؟", a: "العنبر" }
+                    ],
+                    600: [
+                        { q: "ما اسم المادة الصمغية الشجرية القديمة التي تستخدم كبخور وعطر ومعقم؟", a: "اللبان (أو الجاوي)" },
+                        { q: "عطر مائي شهير يستخلص من تقطير بتلات الزهور ويضاف للحلويات أيضاً، ما هو؟", a: "ماء الزهر (أو ماء الورد)" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هي المادة العطرية الصلبة المشهورة باللون الأبيض وتستخدم لتعطير الخزائن؟", a: "مكعبات المسك الجامد" },
+                        { q: "ما هو العطر المستخرج من خشب شجرة الصندل الاستوائية؟", a: "دهن الصندل" }
+                    ],
+                    400: [
+                        { q: "ما اسم الخلطة العطرية التراثية الخليجية المكونة من عود ومسك وزعفران وعنبر؟", a: "المخمرية" },
+                        { q: "من أي نبتة عشبية عطرية يستخرج زيت 'اللافندر' المشهور بمهدئ الأعصاب؟", a: "الخزامى" }
+                    ],
+                    600: [
+                        { q: "ما هو الاسم العلمي للشجرة التي يستخرج منها دهن العود الفاخر بعد إصابتها بالفطريات؟", a: "شجرة الأكويلاريا" },
+                        { q: "ما اسم العطر الزيتي المستخلص من زهور الياسمين البري الأبيض؟", a: "الفل" }
+                    ]
+                }
+            },
+            'برادات': {
+                'A': {
+                    200: [
+                        { q: "ما هو غاز التبريد الأساسي المستخدم في الثلاجات والبرادات؟", a: "الفريون" },
+                        { q: "ما هي المادة العازلة التي تبطن جدران البرادات لحفظ البرودة؟", a: "الفوم (البولي يوريثان)" }
+                    ],
+                    400: [
+                        { q: "ما اسم القطعة الكهربائية المسؤولة عن تنظيم وفصل الحرارة بالبراد تلقائياً؟", a: "الثرموستات" },
+                        { q: "ما هي القطعة التي تعتبر قلب البراد الميكانيكي وتضخ الغاز؟", a: "المكبس / الكومبريسور (الموتور)" }
+                    ],
+                    600: [
+                        { q: "ما هي التقنية الحديثة في البرادات التي تمنع تكون الثلج نهائياً؟", a: "تقنية النوفروست (No-Frost)" },
+                        { q: "ما هو الجزء الخلفي أو الشبكة المعدنية في البراد التي تطرد الحرارة للخارج؟", a: "المكثف" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما هو الرمز الكهربائي الدولي أو النجمة التي تدل على كفاءة توفير الطاقة في الأجهزة؟", a: "بطاقة كفاءة الطاقة (Energy Star)" },
+                        { q: "ماذا يسمى القسم العلوي من البراد المخصص للتجميد السريع؟", a: "الفريزر" }
+                    ],
+                    400: [
+                        { q: "ما القطعة التي تقوم بتحويل السائل المبرد إلى غاز بارد جداً داخل البراد؟", a: "المبخر (Evaporator)" },
+                        { q: "ما سبب إصدار البراد صوتاً مستمراً دون فصل الشغل؟", a: "عطل في الثرموستات أو تسريب في غاز التبريد" }
+                    ],
+                    600: [
+                        { q: "ما اسم الصمام الضيق جداً الذي يمر عبره مركب التبريد لتخفيض ضغطه فجأة؟", a: "الأنبوب الشعري (Capillary Tube)" },
+                        { q: "ما هي المادة الكيميائية البديلة للفريون التقليدي الضار بالبيئة في البرادات الحديثة؟", a: "R600a (إيزوبوتان)" }
+                    ]
+                }
+            },
+            'منتجات': {
+                'A': {
+                    200: [
+                        { q: "ما هي المادة الخام البيضاء المستخدمة في صناعة السكر الأبيض؟", a: "قصب السكر (أو بنجر السكر)" },
+                        { q: "ما هو المكون الطبيعي الأساسي لصناعة رقائق البطاطس المقرمشة؟", a: "البطاطس" }
+                    ],
+                    400: [
+                        { q: "ما هي الدولة الشهيرة بإنتاج أفخر أنواع الشوكولاتة والساعات في العالم؟", a: "سويسرا" },
+                        { q: "أي دولة تعتبر المنتج والمصدر الأكبر لحبوب البن والقهوة في العالم؟", a: "البرازيل" }
+                    ],
+                    600: [
+                        { q: "ما هو أول منتج استهلاكي تم مسحه باستخدام الباركود تاريخياً؟", a: "علكة وريغلي (Wrigley's)" },
+                        { q: "أي مادة كيميائية تضاف للمعلبات التجارية لحمايتها من العفن لفترة طويلة؟", a: "المواد الحافظة" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "ما اسم شركة المشروبات الغازية العالمية التي تملك شعاراً باللونين الأحمر والأبيض؟", a: "كوكاكولا" },
+                        { q: "ما المنتج الطبيعي الذي يصنعه النحل ويعتبر مضاداً حيوياً ولا يفسد أبداً؟", a: "العسل" }
+                    ],
+                    400: [
+                        { q: "من أي شجرة يتم استخراج عصير المطاط الطبيعي لصناعة الإطارات؟", a: "شجرة المطاط (Hevea)" },
+                        { q: "ما اسم العلامة التجارية السويدية الأشهر عالمياً في صناعة الأثاث المنزلي الجاهز؟", a: "إيكيا (IKEA)" }
+                    ],
+                    600: [
+                        { q: "ما هي الدولة الآسيوية التي تعتبر المنتج الأكبر للحرير الطبيعي في العالم؟", a: "الصين" },
+                        { q: "ما اسم المادة المستخرجة من الحيتان وتدخل في تثبيت أغلى أنواع العطور الاستهلاكية؟", a: "العنبر" }
+                    ]
+                }
+            },
+            'كلمات معكوسة': {
+                'A': {
+                    200: [
+                        { q: "اعكس هذه الكلمة لتصبح كلمة ذات معنى: 'م ل ق'؟", a: "قلم" },
+                        { q: "اعكس هذه الكلمة لتصبح اسم حيوان: 'د س أ'؟", a: "أسد" }
+                    ],
+                    400: [
+                        { q: "اعكس الكلمة التالية التي تدل على وسيلة نقل: 'ر ا ط ق'؟", a: "قطار" },
+                        { q: "اعكس الكلمة التالية لتصبح تعبيراً عن المشاعر: 'ب ح'؟", a: "حب" }
+                    ],
+                    600: [
+                        { q: "كلمة من 4 حروف إذا عكستها بقيت كما هي وتدل على فاكهة مشهورة؟", a: "خوخ (أو توت)" },
+                        { q: "ما هي الكلمة المعكوسة لـ 'س م ش' وتمدنا بالدفء؟", a: "شمس" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "اعكس هذه الكلمة لتصبح مكاناً للنوم: 'ر ي ر س'؟", a: "سرير" },
+                        { q: "اعكس هذه الكلمة لتصبح سائل الحياة: 'ء ا م'؟", a: "ماء" }
+                    ],
+                    400: [
+                        { q: "اعكس الكلمة التالية لتصبح شيئاً نرتديه: 'ب ا ث'؟", a: "ثياب" },
+                        { q: "اعكس الكلمة التالية لتصبح مصدراً للنور: 'ح ا ب ص م'؟", a: "مصباح" }
+                    ],
+                    600: [
+                        { q: "كلمة إذا قرأتها من اليمين أو اليسار تعني شيئاً يغطي الجسم ويحميه؟", a: "جلد" },
+                        { q: "اعكس كلمة 'ن ا ج ف' لتصبح وعاء لشرب القهوة؟", a: "فنجان" }
+                    ]
+                }
+            },
+            'خمن الصورة': {
+                'A': {
+                    200: [
+                        { q: "شيء دائري برتقالي اللون نستخدمه في اللعب والرمي داخل سلة عالية، فما هو؟", a: "كرة السلة" },
+                        { q: "حيوان ضخم له خرطوم طويل ويعيش في أفريقيا وآسيا، خمن ما هو؟", a: "الفيل" }
+                    ],
+                    400: [
+                        { q: "معلم تاريخي أثري شهير في فرنسا يرتفع في باريس ومصنوع من الحديد، ما هو؟", a: "برج إيفل" },
+                        { q: "برج مائل شهير يقع في إيطاليا ويزوره ملايين السياح، ما اسمه؟", a: "برج بيزا المائل" }
+                    ],
+                    600: [
+                        { q: "شعار شركة تكنولوجيا مشهورة عبارة عن قضم تفاحة من الجانب، ما هي؟", a: "شركة أبل (Apple)" },
+                        { q: "نظام تشغيل حواسب يمثله شعار نافذة زرقاء مقسمة لأربعة أقسام، ما هو؟", a: "ويندوز (Windows)" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "حيوان مخطط باللونين الأبيض والأسود يشبه الحصان، خمنه؟", a: "الحمار الوحشي" },
+                        { q: "فاكهة استوائية صفراء القشرة يحبها القردة كثيراً، ما هي؟", a: "الموز" }
+                    ],
+                    400: [
+                        { q: "تمثال تاريخي ضخم بجسد أسد ورأس إنسان يقبع قرب الأهرامات بمصر، ما هو؟", a: "أبو الهول" },
+                        { q: "سفينة عملاقة غرقت في أول رحلة لها عام 1912 بعد اصطدامها بجبل جليدي؟", a: "تيتانيك" }
+                    ],
+                    600: [
+                        { q: "شعار شبكة تواصل اجتماعي كان عبارة عن طائر أزرق قبل تحويله لحرف X، ما هو؟", a: "تويتر (Twitter)" },
+                        { q: "لوحة فنية شهيرة لامرأة ذات ابتسامة غامضة رسمها ليوناردو دافينشي؟", a: "الموناليزا" }
+                    ]
+                }
+            },
+            'ألعاب وألغاز': {
+                'A': {
+                    200: [
+                        { q: "ما هو الشيء الذي يتحدث جميع اللغات ولكنه لا يملك لساناً؟", a: "صدى الصوت" },
+                        { q: "ما هو الشيء الذي يقرصك كل يوم دون أن تراه؟", a: "الجوع" }
+                    ],
+                    400: [
+                        { q: "شيء تملكه أنت ولكن يستخدمه الآخرون أكثر منك دون إذنك، ما هو؟", a: "اسمك" },
+                        { q: "يمشي بلا أرجل ويبكي بلا أعين، ويأتي بالخير للمزروعات، ما هو؟", a: "السحاب / المطر" }
+                    ],
+                    600: [
+                        { q: "عائلة مكونة من 6 بنات وأخ لكل منهن، كم عدد أفراد العائلة الإجمالي؟", a: "7 أفراد (6 بنات وأخ واحد لهم جميعاً)" },
+                        { q: "كم عدد شهور السنة الميلادية التي تحتوي على 28 يوماً؟", a: "كل شهور السنة الـ 12 (كلها تحتوي على 28 يوماً على الأكثر)" }
+                    ]
+                },
+                'B': {
+                    200: [
+                        { q: "شيء إذا لمسته صرخ، ويوجد في المنازل والمدارس؟", a: "الجرس" },
+                        { q: "ما هو الشيء الذي كلما أخذت منه كبُر وكلما أضفت إليه صغُر؟", a: "الحفرة" }
+                    ],
+                    400: [
+                        { q: "بيت ليس فيه أبواب ولا نوافذ وإذا خرج منه ساكنه لا يعود إليه، ما هو؟", a: "البيضة" },
+                        { q: "له عين واحدة لكنه لا يرى بها شيئاً ويساعد في خياطة الملابس؟", a: "الإبرة" }
+                    ],
+                    600: [
+                        { q: "إنسان وزوجته ليس من بني آدم ولا ولدتهم أم، من هما؟", a: "آدم وحواء" },
+                        { q: "أنا بداية النهاية ونهاية الزمان والمكان وأتوسط الكلمة 'شمس'، فمن أنا؟", a: "حرف الميم" }
+                    ]
+                }
+            }
+        };
+
+        // متغيرات تتبع حالة اللعبة الكاملة ونقاط الفرق ووسائل المساعدة المتاحة
+        const spentButtons = {};
+        let nameA = "الفريق الأول";
+        let nameB = "الفريق الثاني";
+        let scoreA = 0;
+        let scoreB = 0;
+        
+        let currentPicker = 'A'; 
+        let roundTeam = 'A';
+        let roundPoints = 200;
+        let selectedCategoryGlobal = "";
+        let isAnswerRevealed = false;
+        let timerId;
+        let timeRemaining = 20;
+        let currentSelectedQuestionData = null; // يحفظ السؤال الذي تم اختياره عشوائياً لهذا الدور
+
+        // حالة استخدام وسائل المساعدة لكل فريق (متاحة True، تم استخدامها False)
+        const teamHelpers = {
+            'A': { twice: true, call: true, pit: true },
+            'B': { twice: true, call: true, pit: true }
+        };
+
+        // تتبع تفعيل الوسيلة الحالية في السؤال القائم
+        let activeHelperThisRound = null; 
+        let twiceAttemptCount = 0; // للمحاولة الثانية في وسيلة الجوابين
+
+        function goToScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function initGame() {
+            nameA = document.getElementById('teamA-input').value.trim() || "الفريق الأول";
+            nameB = document.getElementById('teamB-input').value.trim() || "الفريق الثاني";
+            document.getElementById('nameA-lbl').innerText = nameA;
+            document.getElementById('nameB-lbl').innerText = nameB;
+            
+            document.getElementById('points-title-A').innerText = nameA;
+            document.getElementById('points-title-B').innerText = nameB;
+
+            updateMainTurnLabel();
+            goToScreen('screen-main');
+        }
+
+        function updateMainTurnLabel() {
+            let pName = (currentPicker === 'A') ? nameA : nameB;
+            document.getElementById('current-selector-text').innerText = `دور بالاختيار: ${pName}`;
+        }
+
+        function openCategory(catName, icon) {
+            selectedCategoryGlobal = catName;
+            document.getElementById('match-category-title').innerText = `قسم: ${catName}`;
+            document.getElementById('focus-name').innerText = catName;
+            document.getElementById('focus-icon').innerText = icon;
+
+            if (!spentButtons[catName]) {
+                spentButtons[catName] = {
+                    'A-200': false, 'A-400': false, 'A-600': false,
+                    'B-200': false, 'B-400': false, 'B-600': false
+                };
+            }
+
+            ['A','B'].forEach(t => {
+                [200, 400, 600].forEach(p => {
+                    const btn = document.getElementById(`p-${t}-${p}`);
+                    btn.disabled = spentButtons[catName][`${t}-${p}`];
+                });
+            });
+
+            goToScreen('screen-select-points');
+        }
+
+        function triggerQuestion(team, points) {
+            roundTeam = team;
+            roundPoints = points;
+            spentButtons[selectedCategoryGlobal][`${team}-${points}`] = true;
+
+            // التحقق من انتهاء جميع نقاط القسم لتعطيل الكرت بالكامل
+            checkCategoryCompletion(selectedCategoryGlobal);
+
+            isAnswerRevealed = false;
+            activeHelperThisRound = null;
+            twiceAttemptCount = 0;
+
+            document.getElementById('answer-text').style.display = "none";
+            document.getElementById('btn-toggle-answer').innerHTML = "عرض الإجابة 👁️";
+
+            let targetName = (team === 'A') ? nameA : nameB;
+            document.getElementById('target-team-display').innerText = `السؤال موجه إلى: ${targetName} (${points} نقطة)`;
+            
+            // سحب مصفوفة الأسئلة المتوفرة لهذا القسم والوزن والفرق
+            let questionsList = bigQuestionsDatabase[selectedCategoryGlobal][team][points];
+            
+            // اختيار سؤال واحد عشوائياً من بنك الأسئلة المتاح
+            let randomIndex = Math.floor(Math.random() * questionsList.length);
+            currentSelectedQuestionData = questionsList[randomIndex];
+
+            document.getElementById('question-text').innerText = `[${selectedCategoryGlobal}] - ${currentSelectedQuestionData.q}`;
+
+            timeRemaining = 20;
+            document.getElementById('timer').innerText = timeRemaining;
+            
+            // تحديث حالة الأزرار لوسائل المساعدة المتاحة للفريق الحالي
+            renderLiveHelpers();
+
+            startTimer();
+            goToScreen('screen-question');
+        }
+
+        function checkCategoryCompletion(catName) {
+            let allSpent = true;
+            ['A','B'].forEach(t => {
+                [200, 400, 600].forEach(p => {
+                    if(!spentButtons[catName][`${t}-${p}`]) allSpent = false;
+                });
+            });
+            if(allSpent) {
+                const card = document.getElementById(`card-${catName}`);
+                if(card) {
+                    card.style.opacity = "0.4";
+                    card.style.pointerEvents = "none";
+                    card.style.background = "#e0e0e0";
+                }
+            }
+        }
+
+        function renderLiveHelpers() {
+            const hState = teamHelpers[roundTeam];
+            
+            const btnTwice = document.getElementById('helper-btn-twice');
+            const btnCall = document.getElementById('helper-btn-call');
+            const btnPit = document.getElementById('helper-btn-pit');
+
+            btnTwice.disabled = !hState.twice;
+            btnCall.disabled = !hState.call;
+            btnPit.disabled = !hState.pit;
+
+            btnTwice.classList.remove('active-use');
+            btnCall.classList.remove('active-use');
+            btnPit.classList.remove('active-use');
+        }
+
+        function useHelper(helperType) {
+            if (activeHelperThisRound) return; 
+            
+            teamHelpers[roundTeam][helperType] = false; 
+            activeHelperThisRound = helperType;
+
+            const btn = document.getElementById(`helper-btn-${helperType}`);
+            btn.classList.add('active-use');
+            btn.disabled = true;
+
+            if (helperType === 'call') {
+                timeRemaining += 20; 
+                document.getElementById('timer').innerText = timeRemaining;
+            } else if (helperType === 'twice') {
+                twiceAttemptCount = 1; 
+                alert("تم تفعيل وسيلة الجوابين! إذا أخطأت أول مرة فلديك فرصة أخرى.");
+            } else if (helperType === 'pit') {
+                alert("تم تفعيل وسيلة الحفرة! الإجابة الصحيحة تضاعف النقاط، والخطأ يخصم ضعف النقاط.");
+            }
+            
+            document.getElementById('helper-btn-twice').disabled = true;
+            document.getElementById('helper-btn-call').disabled = true;
+            document.getElementById('helper-btn-pit').disabled = true;
+        }
+
+        function startTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer').innerText = timeRemaining;
+                if (timeRemaining <= 0) {
+                    clearInterval(timerId);
+                    document.getElementById('timer').innerText = "⌛";
+                }
+            }, 1000);
+        }
+
+        function toggleAnswer() {
+            const ansBox = document.getElementById('answer-text');
+            
+            if (!isAnswerRevealed) {
+                ansBox.innerHTML = `💡 الإجابة الصحيحة: ${currentSelectedQuestionData.a}`;
+                ansBox.style.display = "block";
+                document.getElementById('btn-toggle-answer').innerHTML = "إخفاء الإجابة 🙈";
+                isAnswerRevealed = true;
+            } else {
+                ansBox.style.display = "none";
+                document.getElementById('btn-toggle-answer').innerHTML = "عرض الإجابة 👁️";
+                isAnswerRevealed = false;
+            }
+        }
+
+        function confirmAnswer(success) {
+            clearInterval(timerId);
+
+            if (!success && activeHelperThisRound === 'twice' && twiceAttemptCount === 1) {
+                twiceAttemptCount = 2;
+                alert("الإجابة خاطئة! لكن لديك محاولة ثانية وأخيرة بسبب وسيلة (الجوابين).");
+                startTimer();
+                return; 
+            }
+
+            let effectivePoints = roundPoints;
+
+            if (activeHelperThisRound === 'pit') {
+                effectivePoints = roundPoints * 2;
+            }
+
+            if (success) {
+                if (roundTeam === 'A') {
+                    scoreA += effectivePoints;
+                } else {
+                    scoreB += effectivePoints;
+                }
+                currentPicker = roundTeam;
+            } else {
+                if (activeHelperThisRound === 'pit') {
+                    if (roundTeam === 'A') {
+                        scoreA -= effectivePoints;
+                    } else {
+                        scoreB -= effectivePoints;
+                    }
+                }
+                currentPicker = (roundTeam === 'A') ? 'B' : 'A';
+            }
+
+            document.getElementById('scoreA-lbl').innerText = scoreA;
+            document.getElementById('scoreB-lbl').innerText = scoreB;
+
+            updateMainTurnLabel();
+            goToScreen('screen-main');
+        }
+    </script>
+</body>
+</html>
